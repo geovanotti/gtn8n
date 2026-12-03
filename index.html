@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Fecha y hora</title>
+</head>
+<body>
+  <h1 id="reloj"></h1>
+
+  <script>
+    function actualizar() {
+      const ahora = new Date();
+      document.getElementById("reloj").textContent =
+        ahora.toLocaleDateString("es-EC", { dateStyle: "full" }) + " - " +
+        ahora.toLocaleTimeString("es-EC");
+    }
+    actualizar();
+    setInterval(actualizar, 1000);
+  </script>
+</body>
+</html>
