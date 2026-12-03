@@ -1,21 +1,139 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Fecha y hora</title>
-</head>
-<body>
-  <h1 id="reloj"></h1>
-
-  <script>
-    function actualizar() {
-      const ahora = new Date();
-      document.getElementById("reloj").textContent =
-        ahora.toLocaleDateString("es-EC", { dateStyle: "full" }) + " - " +
-        ahora.toLocaleTimeString("es-EC");
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un perro en la pradera</title>
+<style>
+  :root {
+    --cielo-a: #9fd3f0;
+    --cielo-b: #e6f4e8;
+    --pasto: #5aa646;
+    --pasto-oscuro: #3f8133;
+    --tinta: #1f3a2a;
+    --pelo: #c98a4b;
+    --pelo-oscuro: #9a6330;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --cielo-a: #16263f; --cielo-b: #2d4a52;
+      --pasto: #2f6b34; --pasto-oscuro: #214d27; --tinta: #e8f3e6;
     }
-    actualizar();
-    setInterval(actualizar, 1000);
-  </script>
+  }
+  :root[data-theme="dark"] {
+    --cielo-a: #16263f; --cielo-b: #2d4a52;
+    --pasto: #2f6b34; --pasto-oscuro: #214d27; --tinta: #e8f3e6;
+  }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: linear-gradient(var(--cielo-a), var(--cielo-b));
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--tinta);
+    overflow: hidden;
+    position: relative;
+  }
+  header { text-align: center; padding: 6vh 1rem 0; position: relative; z-index: 3; }
+  #hora { font-size: clamp(2.6rem, 10vw, 5.5rem); margin: 0; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  #fecha { margin: .3rem 0 0; font-size: clamp(1rem, 3.2vw, 1.5rem); font-style: italic; text-transform: capitalize; }
+
+  .sol { position: absolute; top: 4vh; right: 8vw; width: 70px; height: 70px; border-radius: 50%; background: #ffd95a; box-shadow: 0 0 40px #ffd95a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sol { background: #f1f1e0; box-shadow: 0 0 30px #f1f1e0; } }
+
+  .nube { position: absolute; width: 120px; height: 36px; background: #fff; border-radius: 40px; opacity: .85; animation: nube linear infinite; }
+  .nube::before { content: ""; position: absolute; left: 22px; top: -18px; width: 52px; height: 40px; background: #fff; border-radius: 50%; }
+  .n1 { top: 30vh; animation-duration: 70s; }
+  .n2 { top: 22vh; animation-duration: 95s; animation-delay: -40s; transform: scale(.7); }
+  @keyframes nube { from { left: -160px; } to { left: 105vw; } }
+
+  .colina { position: absolute; bottom: 22vh; left: -10vw; width: 70vw; height: 22vh; background: var(--pasto-oscuro); border-radius: 50% 50% 0 0; }
+  .colina.b { left: 40vw; width: 80vw; height: 18vh; }
+  .prado { position: absolute; left: 0; right: 0; bottom: 0; height: 28vh; background: var(--pasto); }
+  .hierba { position: absolute; left: 0; right: 0; bottom: 0; height: 28vh; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0 14px, var(--pasto-oscuro) 14px 16px); opacity: .22;
+    -webkit-mask-image: linear-gradient(transparent 60%, #000); mask-image: linear-gradient(transparent 60%, #000); }
+
+  .flor { position: absolute; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,255,255,.8); }
+
+  .perro { position: absolute; bottom: 9vh; left: 0; width: 170px; z-index: 2; animation: camina 22s linear infinite; }
+  .perro svg { width: 100%; height: auto; display: block; overflow: visible; }
+  @keyframes camina {
+    0%   { transform: translateX(-200px) scaleX(1); }
+    49%  { transform: translateX(calc(100vw + 30px)) scaleX(1); }
+    50%  { transform: translateX(calc(100vw + 30px)) scaleX(-1); }
+    99%  { transform: translateX(-200px) scaleX(-1); }
+    100% { transform: translateX(-200px) scaleX(1); }
+  }
+  /* patas: dos pares alternados */
+  .pata { transform-box: fill-box; transform-origin: 50% 0; animation: paso .6s ease-in-out infinite alternate; }
+  .pata.b { animation-delay: -.3s; }
+  @keyframes paso { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+  .cola { transform-box: fill-box; transform-origin: 90% 90%; animation: cola .25s ease-in-out infinite alternate; }
+  @keyframes cola { from { transform: rotate(-12deg); } to { transform: rotate(18deg); } }
+  .cuerpo { animation: bota .3s ease-in-out infinite alternate; }
+  @keyframes bota { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .perro, .nube, .pata, .cola, .cuerpo { animation: none; }
+    .perro { left: 40vw; }
+  }
+</style>
+<script type="text/javascript" nonce="5d2e40850cbc4d5f9d784ed8a43" src="//local.adguard.org?ts=1796264519670&amp;type=content-script&amp;dmn=06fbec79-265f-4e2f-acb3-ddce91ac1cc9.frame.claudeusercontent.com&amp;url=https%3A%2F%2F06fbec79-265f-4e2f-acb3-ddce91ac1cc9.frame.claudeusercontent.com%2F_f%2F1796265801-5cfd%2F_src%2Findex.html%3F__frame_t%3DAy3y6IIluOGeJ1JXa_qaDg-u.e17db343-eb04-4d66-ab67-eb067f571016.75e6ac36-5834-42db-840f-0bc71d9107e3.1796269403&amp;app=brave.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-dnt"></script><script type="text/javascript" nonce="5d2e40850cbc4d5f9d784ed8a43" src="//local.adguard.org?ts=1796264519670&amp;name=AdGuard%20Assistant&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;name=Web%20of%20Trust&amp;type=user-script"></script></head>
+<body>
+  <div class="sol"></div>
+  <div class="nube n1"></div>
+  <div class="nube n2"></div>
+
+  <header>
+    <h1 id="hora">--:--:--</h1>
+    <p id="fecha"></p>
+  </header>
+
+  <div class="colina"></div>
+  <div class="colina b"></div>
+  <div class="prado"></div>
+
+  <div class="flor" style="left:12%;bottom:6vh;background:#ff6f91"></div>
+  <div class="flor" style="left:28%;bottom:13vh;background:#ffd93d"></div>
+  <div class="flor" style="left:47%;bottom:4vh;background:#c78bff"></div>
+  <div class="flor" style="left:63%;bottom:15vh;background:#ff6f91"></div>
+  <div class="flor" style="left:81%;bottom:7vh;background:#ffd93d"></div>
+  <div class="flor" style="left:92%;bottom:12vh;background:#c78bff"></div>
+
+  <div class="perro" aria-label="Un perro caminando">
+    <svg viewBox="0 0 200 130" role="img">
+      <!-- patas traseras / delanteras (detras del cuerpo) -->
+      <g class="pata b"><rect x="52" y="78" width="12" height="42" rx="6" fill="#9a6330"/></g>
+      <g class="pata"><rect x="140" y="78" width="12" height="42" rx="6" fill="#9a6330"/></g>
+      <g class="cuerpo">
+        <g class="cola"><path d="M30 62 Q8 40 14 22" stroke="#c98a4b" stroke-width="10" stroke-linecap="round" fill="none"/></g>
+        <ellipse cx="95" cy="72" rx="58" ry="30" fill="#c98a4b"/>
+        <ellipse cx="95" cy="88" rx="40" ry="14" fill="#e8b97e"/>
+        <!-- cabeza -->
+        <circle cx="158" cy="52" r="26" fill="#c98a4b"/>
+        <ellipse cx="178" cy="60" rx="16" ry="12" fill="#e8b97e"/>
+        <circle cx="190" cy="56" r="5" fill="#1f1f1f"/>
+        <circle cx="162" cy="46" r="4" fill="#1f1f1f"/>
+        <circle cx="163" cy="45" r="1.3" fill="#fff"/>
+        <path d="M140 34 Q128 52 142 68 Q150 52 148 36 Z" fill="#9a6330"/>
+        <path d="M176 68 Q181 74 187 68" stroke="#7a2f2f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="pata"><rect x="66" y="78" width="12" height="42" rx="6" fill="#c98a4b"/></g>
+      <g class="pata b"><rect x="126" y="78" width="12" height="42" rx="6" fill="#c98a4b"/></g>
+    </svg>
+  </div>
+  <div class="hierba"></div>
+
+<script>
+  function actualizar() {
+    const ahora = new Date();
+    document.getElementById("hora").textContent = ahora.toLocaleTimeString("es-EC");
+    document.getElementById("fecha").textContent = ahora.toLocaleDateString("es-EC", { dateStyle: "full" });
+  }
+  actualizar();
+  setInterval(actualizar, 1000);
+</script>
 </body>
 </html>
